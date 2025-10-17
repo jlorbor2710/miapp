@@ -5,6 +5,7 @@ import javax.swing.*;
 import com.example.swingapp.vista.ControlPanel;
 import com.example.swingapp.vista.OutputPanel;
 
+import java.awt.TextField;
 import java.awt.event.ActionEvent;
 
 public class AppController {
@@ -16,6 +17,7 @@ public class AppController {
         this.outputPanel  = o;
 
         // Acciones de botones
+        controlPanel.btnCurl.addActionListener(this::onCurl);
         controlPanel.btnDate.addActionListener(this::onDate);
         controlPanel.btnRun.addActionListener(this::onRun);
         controlPanel.btnClear.addActionListener(this::onClear);
@@ -50,6 +52,35 @@ public class AppController {
         outputPanel.append("Ejecutando comando...");
         try {
             ProcessBuilder pb = new ProcessBuilder("date");
+            pb.redirectErrorStream(true);
+            Process process = pb.start();
+
+            new Thread(() -> {
+                try (var reader = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(process.getInputStream()))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        outputPanel.append(line);
+                    }
+                } catch (Exception ex) {
+                    outputPanel.append("Error: " + ex.getMessage());
+                }
+            }).start();
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(null, "Error ejecutando proceso:\n" + ex.getMessage());
+        }
+    }
+    
+    
+    private void onCurl(ActionEvent e) {
+    	
+        String url = controlPanel.textField.getText().trim();
+
+    	
+        outputPanel.append("Ejecutando comando...");
+        try {
+            ProcessBuilder pb = new ProcessBuilder("curl", url);
             pb.redirectErrorStream(true);
             Process process = pb.start();
 
